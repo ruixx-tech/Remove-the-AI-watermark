@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="在浏览器本地删除零宽字符，并通过 Unicode NFKC 兼容归一化清理异码文本。">
-    <meta name="theme-color" content="#f4f1e8">
-    <title>净字 · Unicode 水印清理器</title>
+    <meta name="description" content="在浏览器本地删除零宽字符，并通过兼容形式归一化清理异码文本。">
+    <meta name="theme-color" content="#f5f3ec">
+    <title>净字 · 文字水印清理器</title>
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./app.js"></script>
   </head>
@@ -16,24 +16,28 @@
           <span class="brand-mark" aria-hidden="true">净</span>
           <span>
             <strong>净字</strong>
-            <small>UNICODE CLEANER</small>
+            <small>文字净化工具</small>
           </span>
         </a>
         <div class="privacy-pill">
           <span class="privacy-dot" aria-hidden="true"></span>
-          本地处理 · 文本不上传
+          <span>基础清理<span class="privacy-extra"> · 本地完成</span></span>
         </div>
       </header>
 
       <main>
         <section class="hero" aria-labelledby="page-title">
-          <p class="eyebrow">TEXT INTEGRITY TOOL / 01</p>
           <div class="hero-grid">
             <div>
               <h1 id="page-title">让文字回到<br><em>干净</em>的样子。</h1>
             </div>
             <div class="hero-copy">
-              <p>删除藏在文字间的零宽字符，并使用 Unicode NFKC 兼容归一化还原全角、圈字、连字等兼容异码。</p>
+              <p>删除藏在文字间的零宽字符，并使用兼容形式归一化还原全角、圈字、连字等异码。</p>
+              <div class="hero-points" aria-label="工具特点">
+                <span><i aria-hidden="true">01</i> 即贴即清</span>
+                <span><i aria-hidden="true">02</i> 本地处理</span>
+                <span><i aria-hidden="true">03</i> 一键导出</span>
+              </div>
               <button class="text-button" id="load-example" type="button">
                 载入带水印示例
                 <span aria-hidden="true">↘</span>
@@ -114,33 +118,46 @@
               </footer>
             </article>
           </div>
+          <div class="rewrite-strip">
+            <div class="rewrite-copy">
+              <span class="cloud-badge">云端</span>
+              <div>
+                <strong>轻度改写</strong>
+                <small>保留原意和关键信息，调整部分词句 · 点击后文本将发送到云端模型 · 最多 5000 字</small>
+              </div>
+            </div>
+            <button class="rewrite-button" id="rewrite-result" type="button" disabled>
+              <span class="rewrite-spark" aria-hidden="true">✦</span>
+              <span id="rewrite-label">轻度改写</span>
+            </button>
+          </div>
         </section>
 
         <section class="notes" aria-labelledby="notes-title">
           <div class="notes-heading">
-            <p class="eyebrow">BEFORE YOU USE</p>
+            <p class="eyebrow">使用之前</p>
             <h2 id="notes-title">处理说明</h2>
           </div>
           <div class="note-list">
             <article>
-              <span class="note-number">A</span>
+              <span class="note-number">一</span>
               <div>
                 <h3>零宽字符并非永远无意义</h3>
-                <p>删除 U+200C/U+200D 可能改变部分语言排版或组合 Emoji。处理此类内容时请对照原文检查。</p>
+                <p>删除特定连接控制符可能改变部分语言排版或组合表情。处理此类内容时请对照原文检查。</p>
               </div>
             </article>
             <article>
-              <span class="note-number">B</span>
+              <span class="note-number">二</span>
               <div>
-                <h3>NFKC 不是视觉识别</h3>
-                <p>它能还原 Unicode 兼容字符，但不会把西里尔字母“а”自动改成拉丁字母“a”，以免误改多语言正文。</p>
+                <h3>兼容归一化不是视觉识别</h3>
+                <p>它能还原标准定义的兼容字符，但不会强制替换不同文字系统中外形相似的字符，以免误改多语言正文。</p>
               </div>
             </article>
             <article>
-              <span class="note-number">C</span>
+              <span class="note-number">三</span>
               <div>
-                <h3>隐私默认成立</h3>
-                <p>网站没有上传接口、统计脚本或第三方资源。粘贴、清理、下载均在当前浏览器标签页内完成。</p>
+                <h3>基础清理默认本地完成</h3>
+                <p>粘贴、清理、复制和下载不会上传文本。只有主动点击“轻度改写”时，当前结果才会发送到云端模型。</p>
               </div>
             </article>
           </div>
@@ -148,8 +165,8 @@
       </main>
 
       <footer class="site-footer">
-        <span>净字 / Unicode Watermark Cleaner</span>
-        <span>所有处理均在本地完成</span>
+        <span>净字 / 文字水印清理器</span>
+        <span>基础清理在本地完成</span>
       </footer>
     </div>
 
