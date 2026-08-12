@@ -1,12 +1,14 @@
 # 净字：Unicode 水印清理器
 
-一个可部署到 Cloudflare Pages 的纯前端文本工具，用于：
+一个部署在 Cloudflare Workers 上的纯前端文本工具，用于：
 
 - 删除 `U+200B`、`U+200C`、`U+200D` 和 `U+FEFF` 零宽字符；
 - 通过 Unicode `NFKC` 兼容归一化还原全角字符、圈字、兼容连字等异码；
 - 在浏览器本地导入、清理、复制和下载文本，全程不上传内容。
 
 代码仓库：`git@github.com:ruixx-tech/Remove-the-AI-watermark.git`
+
+线上地址：<https://rm.ai.ruixxx.com>
 
 ## 本地运行
 
@@ -23,30 +25,53 @@ npm run dev
 npm test
 ```
 
-## 部署到 Cloudflare Pages
+## 部署到 Cloudflare Workers
 
-### 使用 Wrangler
-
-首次部署前登录 Cloudflare：
+首次部署前安装依赖并登录 Cloudflare：
 
 ```bash
+npm install
 npx wrangler login
 npm run deploy
 ```
 
-Wrangler 会根据 [`wrangler.jsonc`](./wrangler.jsonc) 创建或更新名为 `unicode-watermark-cleaner` 的 Pages 项目，并部署 `public` 目录。
+Wrangler 会根据 [`wrangler.jsonc`](./wrangler.jsonc) 完成以下操作：
 
-### 连接 Git 仓库
+- 创建或更新名为 `unicode-watermark-cleaner` 的 Worker；
+- 通过 Workers Static Assets 部署 `public` 目录；
+- 将 `rm.ai.ruixxx.com` 作为 Custom Domain 绑定到 Worker；
+- 自动创建或接管对应 DNS 记录并管理 HTTPS 证书。
 
-也可以在 Cloudflare 控制台选择 **Workers & Pages → Create → Pages → Connect to Git**，授权 GitHub 后选择 `ruixx-tech/Remove-the-AI-watermark`，并填写：
+本项目没有打包或编译步骤，`public` 中的文件就是最终产物，因此只需通过 `assets.directory` 声明部署目录，不需要配置 `build.command`：
 
-| 设置 | 值 |
-| --- | --- |
-| Framework preset | `None` |
-| Build command | 留空 |
-| Build output directory | `public` |
+```jsonc
+"assets": {
+  "directory": "./public",
+  "binding": "ASSETS",
+  "run_worker_first": true
+}
+```
 
-项目不需要环境变量、数据库、KV 或服务端函数。
+自定义域名通过配置中的 Workers route 声明：
+
+```jsonc
+"routes": [
+  {
+    "pattern": "rm.ai.ruixxx.com",
+    "custom_domain": true
+  }
+]
+```
+
+与 Pages 不同，Workers 的 `custom_domain` 会在执行 `wrangler deploy` 时自动绑定域名。项目不需要环境变量、数据库或 KV。
+
+`npm run deploy` 是部署入口，适合本地执行、GitHub Actions 或 Cloudflare Workers Builds。首次使用 Git 自动部署时仍需在 Cloudflare 控制台完成一次仓库授权；授权完成后，每次推送都可以自动构建和部署，不需要人工点击发布。部署目录和自定义域名始终以 `wrangler.jsonc` 为准。
+
+部署前可以只验证 Worker 打包和配置而不上传：
+
+```bash
+npm run check
+```
 
 ## 处理边界
 
@@ -63,8 +88,10 @@ public/
 ├── index.html       # 页面结构
 ├── styles.css       # 响应式界面
 ├── app.js           # 浏览器交互
-├── watermark.js     # 可复用清理逻辑
-└── _headers         # Cloudflare Pages 安全响应头
+└── watermark.js     # 可复用清理逻辑
+src/
+└── worker.js        # 静态资源入口与安全响应头
 test/
-└── watermark.test.js
+├── watermark.test.js
+└── worker.test.js
 ```
