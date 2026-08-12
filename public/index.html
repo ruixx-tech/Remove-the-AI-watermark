@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="在浏览器本地删除零宽字符，并通过 Unicode NFKC 兼容归一化清理异码文本。">
+    <meta name="theme-color" content="#f4f1e8">
+    <title>净字 · Unicode 水印清理器</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="净字首页">
+          <span class="brand-mark" aria-hidden="true">净</span>
+          <span>
+            <strong>净字</strong>
+            <small>UNICODE CLEANER</small>
+          </span>
+        </a>
+        <div class="privacy-pill">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          本地处理 · 文本不上传
+        </div>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <p class="eyebrow">TEXT INTEGRITY TOOL / 01</p>
+          <div class="hero-grid">
+            <div>
+              <h1 id="page-title">让文字回到<br><em>干净</em>的样子。</h1>
+            </div>
+            <div class="hero-copy">
+              <p>删除藏在文字间的零宽字符，并使用 Unicode NFKC 兼容归一化还原全角、圈字、连字等兼容异码。</p>
+              <button class="text-button" id="load-example" type="button">
+                载入带水印示例
+                <span aria-hidden="true">↘</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="workspace" aria-label="文字水印清理工作区">
+          <div class="workspace-toolbar">
+            <div class="mode-group" aria-label="清理选项">
+              <label class="toggle-control">
+                <input id="remove-zero-width" type="checkbox" checked>
+                <span class="toggle" aria-hidden="true"></span>
+                <span>
+                  <strong>删除零宽字符</strong>
+                  <small>U+200B—U+200D、U+FEFF</small>
+                </span>
+              </label>
+              <label class="toggle-control">
+                <input id="normalize-nfkc" type="checkbox" checked>
+                <span class="toggle" aria-hidden="true"></span>
+                <span>
+                  <strong>兼容异码归一化</strong>
+                  <small>Unicode NFKC</small>
+                </span>
+              </label>
+            </div>
+            <button class="file-button" id="file-button" type="button">
+              <span aria-hidden="true">＋</span> 导入 TXT
+            </button>
+            <input id="file-input" type="file" accept=".txt,text/plain" hidden>
+          </div>
+
+          <div class="editor-grid">
+            <article class="editor-panel input-panel">
+              <header class="panel-header">
+                <div>
+                  <span class="panel-index">01</span>
+                  <h2>原始文本</h2>
+                </div>
+                <button class="quiet-button" id="clear-input" type="button">清空</button>
+              </header>
+              <label class="sr-only" for="source-text">需要清理的原始文本</label>
+              <textarea id="source-text" spellcheck="false" placeholder="在这里粘贴需要清理的文本…"></textarea>
+              <footer class="panel-footer">
+                <span id="input-count">0 字符</span>
+                <span>支持最大 5 MB 文本</span>
+              </footer>
+            </article>
+
+            <article class="editor-panel output-panel">
+              <header class="panel-header">
+                <div>
+                  <span class="panel-index">02</span>
+                  <h2>清理结果</h2>
+                </div>
+                <div class="status" id="result-status" data-state="idle">
+                  <span aria-hidden="true"></span>
+                  等待输入
+                </div>
+              </header>
+              <label class="sr-only" for="result-text">清理后的文本</label>
+              <textarea id="result-text" readonly placeholder="清理后的文本将出现在这里"></textarea>
+              <footer class="panel-footer result-footer">
+                <div class="metric-row" aria-live="polite">
+                  <span>移除 <strong id="removed-count">0</strong> 个隐藏字符</span>
+                  <span class="divider" aria-hidden="true"></span>
+                  <span id="normalization-status">未发生兼容归一化</span>
+                </div>
+                <div class="result-actions">
+                  <button class="quiet-button" id="download-result" type="button" disabled>下载</button>
+                  <button class="primary-button" id="copy-result" type="button" disabled>
+                    <span class="copy-icon" aria-hidden="true"></span>
+                    <span id="copy-label">复制结果</span>
+                  </button>
+                </div>
+              </footer>
+            </article>
+          </div>
+        </section>
+
+        <section class="notes" aria-labelledby="notes-title">
+          <div class="notes-heading">
+            <p class="eyebrow">BEFORE YOU USE</p>
+            <h2 id="notes-title">处理说明</h2>
+          </div>
+          <div class="note-list">
+            <article>
+              <span class="note-number">A</span>
+              <div>
+                <h3>零宽字符并非永远无意义</h3>
+                <p>删除 U+200C/U+200D 可能改变部分语言排版或组合 Emoji。处理此类内容时请对照原文检查。</p>
+              </div>
+            </article>
+            <article>
+              <span class="note-number">B</span>
+              <div>
+                <h3>NFKC 不是视觉识别</h3>
+                <p>它能还原 Unicode 兼容字符，但不会把西里尔字母“а”自动改成拉丁字母“a”，以免误改多语言正文。</p>
+              </div>
+            </article>
+            <article>
+              <span class="note-number">C</span>
+              <div>
+                <h3>隐私默认成立</h3>
+                <p>网站没有上传接口、统计脚本或第三方资源。粘贴、清理、下载均在当前浏览器标签页内完成。</p>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>净字 / Unicode Watermark Cleaner</span>
+        <span>所有处理均在本地完成</span>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

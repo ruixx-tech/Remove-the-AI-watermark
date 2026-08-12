@@ -1,0 +1,14 @@
+{
+  "name": "unicode-watermark-cleaner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev public",
+    "deploy": "wrangler pages deploy",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "^4.29.1"
+  }
+}
