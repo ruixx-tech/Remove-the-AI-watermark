@@ -84,7 +84,7 @@ input:focus-visible + .toggle {
 }
 
 .page-shell {
-  width: min(1480px, 100%);
+  width: min(1360px, 100%);
   min-height: 100vh;
   margin: 0 auto;
   padding: 0 clamp(24px, 4vw, 64px);
@@ -145,68 +145,17 @@ input:focus-visible + .toggle {
 }
 
 .brand small {
-  margin-top: 2px;
+  margin-top: 3px;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.19em;
-}
-
-.privacy-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 15px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(255, 254, 249, 0.72);
-  box-shadow: 0 6px 20px rgba(31, 49, 40, 0.04);
-  backdrop-filter: blur(10px);
-  color: #4f5752;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.privacy-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 0 4px var(--green-light);
-  animation: breathe 2.6s ease-in-out infinite;
+  letter-spacing: 0.16em;
 }
 
 .hero {
   position: relative;
   padding: clamp(46px, 4.8vw, 68px) 0 clamp(38px, 3.8vw, 54px);
   animation: reveal-up 800ms 80ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.hero::before {
-  position: absolute;
-  top: 28px;
-  right: 25%;
-  width: 58px;
-  height: 58px;
-  border: 1px solid rgba(23, 108, 85, 0.18);
-  border-radius: 50%;
-  color: rgba(23, 108, 85, 0.42);
-  content: "净";
-  display: grid;
-  place-items: center;
-  font-family: var(--serif);
-  font-size: 15px;
-  transform: rotate(9deg);
-}
-
-.eyebrow {
-  margin: 0 0 27px;
-  color: var(--green);
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.17em;
 }
 
 .hero-grid {
@@ -261,40 +210,50 @@ input:focus-visible + .toggle {
   padding-bottom: 5px;
 }
 
+/* 朱红三印「净字术」，随右栏内容排布，避免百分比定位在窄屏压到正文 */
+.hero-seal {
+  display: flex;
+  gap: 11px;
+  margin-bottom: 30px;
+}
+
+.hero-seal span {
+  display: grid;
+  width: 74px;
+  height: 74px;
+  place-items: center;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.12), transparent 62%),
+    #b83526;
+  box-shadow: 0 6px 16px rgba(151, 42, 30, 0.16);
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: 42px;
+  line-height: 1;
+}
+
+/* 逐枚错位微斜，模拟手工盖印，避免并排过于机械 */
+.hero-seal span:nth-child(1) {
+  transform: rotate(-5deg);
+}
+
+.hero-seal span:nth-child(2) {
+  margin-top: 7px;
+  transform: rotate(3deg);
+}
+
+.hero-seal span:nth-child(3) {
+  margin-top: 2px;
+  transform: rotate(-2deg);
+}
+
 .hero-copy p {
   margin: 0 0 28px;
   color: #535b56;
   font-family: var(--serif);
   font-size: 16px;
   line-height: 1.9;
-}
-
-.hero-points {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: -4px 0 26px;
-}
-
-.hero-points span {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 10px;
-  border: 1px solid rgba(174, 184, 176, 0.7);
-  border-radius: 999px;
-  background: rgba(255, 254, 249, 0.48);
-  color: #59645e;
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.hero-points i {
-  color: var(--orange);
-  font-family: var(--mono);
-  font-size: 8px;
-  font-style: normal;
-  font-weight: 800;
 }
 
 .text-button,
@@ -312,7 +271,7 @@ input:focus-visible + .toggle {
   gap: 12px;
   padding: 0 0 6px;
   border-bottom: 1px solid rgba(21, 33, 28, 0.7);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   transition: color 160ms ease, border-color 160ms ease, gap 160ms ease;
 }
@@ -360,14 +319,29 @@ input:focus-visible + .toggle {
   padding: 18px 22px 18px 24px;
   border-bottom: 1px solid var(--line);
   background:
-    linear-gradient(90deg, rgba(23, 108, 85, 0.045), transparent 42%),
+    linear-gradient(90deg, rgba(23, 108, 85, 0.05), rgba(23, 108, 85, 0) 76%),
     var(--panel);
 }
 
 .mode-group {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
+}
+
+.mode-group .toggle-control + .toggle-control {
+  position: relative;
+}
+
+.mode-group .toggle-control + .toggle-control::before {
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 1px;
+  height: 26px;
+  background: var(--line);
+  content: "";
+  transform: translateY(-50%);
 }
 
 .toggle-control {
@@ -435,13 +409,13 @@ input:focus-visible + .toggle {
 }
 
 .toggle-control strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .toggle-control small {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.02em;
 }
 
@@ -451,7 +425,7 @@ input:focus-visible + .toggle {
   border: 1px solid var(--line-dark);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.72);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   box-shadow: 0 4px 12px rgba(31, 49, 40, 0.05);
   transition: background 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
@@ -495,14 +469,14 @@ input:focus-visible + .toggle {
 
 .panel-index {
   display: grid;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   place-items: center;
-  border-radius: 8px;
+  border-radius: 9px;
   background: var(--orange-light);
   color: var(--orange);
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 800;
 }
 
@@ -519,11 +493,11 @@ input:focus-visible + .toggle {
 }
 
 .quiet-button {
-  min-height: 34px;
-  padding: 7px 10px;
+  min-height: 36px;
+  padding: 8px 12px;
   border-radius: 9px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -542,10 +516,10 @@ input:focus-visible + .toggle {
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  padding: 7px 10px;
+  padding: 8px 13px;
   border-radius: 999px;
   background: var(--panel-soft);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -635,7 +609,7 @@ input:focus-visible + .toggle {
   border-top: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.48);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .result-footer {
@@ -653,7 +627,7 @@ input:focus-visible + .toggle {
 .metric-row strong {
   color: var(--orange);
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .divider {
@@ -680,7 +654,7 @@ input:focus-visible + .toggle {
   background: linear-gradient(135deg, var(--green), var(--green-dark));
   box-shadow: 0 8px 18px rgba(23, 108, 85, 0.2);
   color: white;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   transition: transform 150ms ease, background 150ms ease;
 }
@@ -748,21 +722,21 @@ input:focus-visible + .toggle {
 
 .rewrite-copy small {
   color: var(--muted);
-  font-size: 10px;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.65;
 }
 
 .cloud-badge {
   display: grid;
   flex: 0 0 auto;
-  min-width: 44px;
-  height: 28px;
+  min-width: 48px;
+  height: 30px;
   place-items: center;
   border: 1px solid rgba(231, 111, 66, 0.25);
   border-radius: 999px;
   background: var(--orange-light);
   color: #b4512e;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -781,7 +755,7 @@ input:focus-visible + .toggle {
   box-shadow: 0 7px 18px rgba(231, 111, 66, 0.1);
   color: #a94324;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
@@ -815,22 +789,24 @@ input:focus-visible + .toggle {
   animation: reveal-up 850ms 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.notes-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.notes-heading .eyebrow {
-  margin-bottom: 12px;
-}
-
 .notes-heading h2 {
+  position: relative;
   margin: 0;
+  padding-bottom: 18px;
   font-family: var(--serif);
   font-size: 38px;
   font-weight: 500;
+}
+
+.notes-heading h2::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 52px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--green);
+  content: "";
 }
 
 .note-list {
@@ -873,40 +849,39 @@ input:focus-visible + .toggle {
 
 .note-number {
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   place-items: center;
   border-radius: 50%;
   background: var(--orange-light);
   color: var(--orange);
-  font-family: var(--mono);
-  font-size: 9px;
-  font-weight: 800;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .note-list h3 {
-  margin: 2px 0 12px;
+  margin: 3px 0 12px;
   font-family: var(--serif);
-  font-size: 16px;
+  font-size: 17px;
 }
 
 .note-list p {
   margin: 0;
-  color: var(--muted);
-  font-size: 12px;
+  color: #5d6862;
+  font-size: 13.5px;
   line-height: 1.85;
 }
 
 .site-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 28px 0 36px;
+  justify-content: center;
+  padding: 26px 0 34px;
   border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
+  color: #5d6862;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
 }
 
 .toast {
@@ -969,15 +944,6 @@ input:focus-visible + .toggle {
   }
 }
 
-@keyframes breathe {
-  0%, 100% {
-    box-shadow: 0 0 0 4px var(--green-light);
-  }
-  50% {
-    box-shadow: 0 0 0 7px rgba(220, 236, 228, 0.38);
-  }
-}
-
 @keyframes breathe-orange {
   0%, 100% {
     box-shadow: 0 0 0 3px rgba(249, 228, 218, 0.65);
@@ -1003,8 +969,15 @@ input:focus-visible + .toggle {
     gap: 48px;
   }
 
-  .hero::before {
-    display: none;
+  .hero-seal {
+    gap: 9px;
+    margin-bottom: 24px;
+  }
+
+  .hero-seal span {
+    width: 62px;
+    height: 62px;
+    font-size: 35px;
   }
 
   .editor-grid {
@@ -1043,19 +1016,6 @@ input:focus-visible + .toggle {
     min-height: 86px;
   }
 
-  .brand small {
-    display: none;
-  }
-
-  .privacy-pill {
-    padding: 8px 11px;
-    font-size: 10px;
-  }
-
-  .privacy-extra {
-    display: none;
-  }
-
   .hero {
     padding: 42px 0 34px;
   }
@@ -1078,15 +1038,6 @@ input:focus-visible + .toggle {
     font-size: 15px;
   }
 
-  .hero-points {
-    gap: 6px;
-  }
-
-  .hero-points span {
-    padding: 6px 8px;
-    font-size: 9px;
-  }
-
   .workspace {
     border-radius: 20px;
   }
@@ -1101,6 +1052,10 @@ input:focus-visible + .toggle {
     align-items: flex-start;
     flex-direction: column;
     gap: 7px;
+  }
+
+  .mode-group .toggle-control + .toggle-control::before {
+    display: none;
   }
 
   .toggle-control {
@@ -1167,12 +1122,6 @@ input:focus-visible + .toggle {
 
   .note-list article {
     padding: 24px 20px;
-  }
-
-  .site-footer {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
   }
 
   .toast {
