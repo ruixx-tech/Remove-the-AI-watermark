@@ -25,6 +25,16 @@
     {
       "pattern": "rm.ai.ruixxx.com",
       "custom_domain": true
+    },
+    {
+      "pattern": "aiclean.ruixxx.com",
+      "custom_domain": true
     }
-  ]
+  ],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
+  }
 }
