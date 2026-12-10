@@ -9,7 +9,7 @@
 
 代码仓库：`git@github.com:ruixx-tech/Remove-the-AI-watermark.git`
 
-线上地址：<https://rm.ai.ruixxx.com>，也可从 [Ruixx 工具箱](https://ruixxx.com/) 的快捷导航进入。
+主域名：<https://text-cleaner.ruixxx.com/>，也可从 [Ruixx 工具箱](https://ruixxx.com/) 的快捷导航进入。<https://rm.ai.ruixxx.com/> 和 <https://aiclean.ruixxx.com/> 都可以直接访问。
 
 ## 本地运行
 
@@ -41,7 +41,7 @@ Wrangler 会根据 [`wrangler.jsonc`](./wrangler.jsonc) 完成以下操作：
 - 创建或更新名为 `unicode-watermark-cleaner` 的 Worker；
 - 执行 Astro 构建，通过 Workers Static Assets 部署 `dist` 目录；
 - 绑定 Workers AI 和请求速率限制；
-- 将 `rm.ai.ruixxx.com` 和 `aiclean.ruixxx.com` 作为 Custom Domain 绑定到 Worker；
+- 将 `text-cleaner.ruixxx.com`、`rm.ai.ruixxx.com` 和 `aiclean.ruixxx.com` 作为 Custom Domain 绑定到 Worker；
 - 自动创建或接管对应 DNS 记录并管理 HTTPS 证书。
 
 部署配置位于 `wrangler.jsonc`。轻度改写使用 `AI` 绑定，并通过 `REWRITE_RATE_LIMITER` 限制为每个 IP 每分钟最多 5 次。
@@ -58,7 +58,7 @@ npm run check
 
 - Astro 生成的 `/_astro/` 哈希资源缓存一年。更新内容时，页面会引用带新哈希的文件名。
 - `robots.txt`、`sitemap.xml` 等固定名称的静态文件缓存一小时。首页、改写接口和静态资源错误响应禁止存储。
-- 两个域名的首页都使用 `https://rm.ai.ruixxx.com/` 作为 canonical URL，站点地图也只列出这个地址。
+- 三个域名的首页都使用 `https://text-cleaner.ruixxx.com/` 作为 canonical URL，站点地图也只列出这个地址。
 
 ## 处理边界
 

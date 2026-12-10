@@ -15,7 +15,7 @@ test('为静态资源响应添加安全头', () => {
 });
 
 test('Worker 从 ASSETS 绑定返回静态资源', async () => {
-  const request = new Request('https://rm.ai.ruixxx.com/');
+  const request = new Request('https://text-cleaner.ruixxx.com/');
   const env = {
     ASSETS: {
       fetch: async (receivedRequest) => {
@@ -34,7 +34,7 @@ test('Worker 从 ASSETS 绑定返回静态资源', async () => {
   assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
 });
 
-test('首页和别名忽略旧的缓存验证头，GET 和 HEAD 均禁止缓存', async () => {
+test('三个域名均直接返回首页，GET 和 HEAD 忽略旧缓存验证头并禁止缓存', async () => {
   const env = {
     ASSETS: {
       fetch: async (request) => {
@@ -52,9 +52,9 @@ test('首页和别名忽略旧的缓存验证头，GET 和 HEAD 均禁止缓存'
     }
   };
 
-  for (const url of ['https://rm.ai.ruixxx.com/', 'https://aiclean.ruixxx.com/index.html']) {
+  for (const origin of ['https://text-cleaner.ruixxx.com', 'https://rm.ai.ruixxx.com', 'https://aiclean.ruixxx.com']) {
     for (const method of ['GET', 'HEAD']) {
-      const response = await worker.fetch(new Request(url, {
+      const response = await worker.fetch(new Request(origin, {
         method,
         headers: {
           'If-None-Match': '"homepage"',
