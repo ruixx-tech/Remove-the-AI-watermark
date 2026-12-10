@@ -5,7 +5,7 @@ import {
   cleanText,
   countCharacters,
   removeZeroWidthCharacters
-} from '../public/watermark.js';
+} from '../src/watermark.js';
 
 test('删除指定的四类零宽字符', () => {
   const source = '甲\u200B乙\u200C丙\u200D丁\uFEFF戊';

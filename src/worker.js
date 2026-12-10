@@ -3,6 +3,12 @@ const REWRITE_MODEL = '@cf/qwen/qwen3-30b-a3b-fp8';
 const MAX_REWRITE_CHARACTERS = 5000;
 const MAX_REQUEST_BYTES = 30 * 1024;
 
+const NO_STORE_HEADERS = Object.freeze({
+  'Cache-Control': 'no-store',
+  'CDN-Cache-Control': 'no-store',
+  'Cloudflare-CDN-Cache-Control': 'no-store'
+});
+
 const SECURITY_HEADERS = Object.freeze({
   'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
@@ -32,7 +38,7 @@ function jsonResponse(body, status = 200, extraHeaders = {}) {
   return addSecurityHeaders(Response.json(body, {
     status,
     headers: {
-      'Cache-Control': 'no-store',
+      ...NO_STORE_HEADERS,
       ...extraHeaders
     }
   }));
@@ -138,7 +144,34 @@ export default {
       return handleRewrite(request, env);
     }
 
-    const response = await env.ASSETS.fetch(request);
-    return addSecurityHeaders(response);
+    const { pathname } = url;
+    const isHomepage = pathname === '/' || pathname === '/index' || pathname === '/index.html';
+    const canRead = request.method === 'GET' || request.method === 'HEAD';
+    if (isHomepage && canRead
+        && (request.headers.has('If-None-Match') || request.headers.has('If-Modified-Since'))) {
+      request = new Request(request);
+      request.headers.delete('If-None-Match');
+      request.headers.delete('If-Modified-Since');
+    }
+
+    const response = addSecurityHeaders(await env.ASSETS.fetch(request));
+    const { headers } = response;
+    const isHtml = headers.get('Content-Type')?.startsWith('text/html');
+
+    if (isHomepage || isHtml) {
+      headers.delete('ETag');
+      headers.delete('Last-Modified');
+    }
+
+    if (isHomepage || isHtml || !canRead || !(response.ok || response.status === 304)) {
+      for (const [name, value] of Object.entries(NO_STORE_HEADERS)) {
+        headers.set(name, value);
+      }
+    } else {
+      headers.set('Cache-Control', pathname.startsWith('/_astro/')
+        ? 'public, max-age=31536000, immutable'
+        : 'public, max-age=3600');
+    }
+    return response;
   }
 };

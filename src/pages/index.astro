@@ -1,0 +1,119 @@
+---
+import toolIcon from '../assets/favicon.svg?url';
+import '../styles.css';
+
+const canonicalUrl = new URL('/', Astro.site).href;
+const title = '净字 · AI 文本水印清理器';
+const description = '在线清理 AI 文本中的零宽字符和 Unicode 兼容异码，支持 TXT 导入、复制和下载。基础清理在浏览器本地完成，可选云端轻度改写。';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content={description}>
+    <meta name="theme-color" content="#f3fafd">
+    <title>{title}</title>
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
+    <meta property="og:url" content={canonicalUrl}>
+    <link rel="canonical" href={canonicalUrl}>
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+    <link rel="icon" href={toolIcon} type="image/svg+xml">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="site-brand" href="https://ruixxx.com/">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        Ruixx 工具箱
+      </a>
+    </header>
+
+    <main class="layout">
+      <header class="hero">
+        <img class="hero-icon" src={toolIcon} alt="" width="64" height="64">
+        <div>
+          <h1>{title}</h1>
+          <p>在浏览器本地删除零宽字符，将全角、圈字和连字等转换为常见形式。</p>
+        </div>
+      </header>
+
+      <section class="workspace" aria-label="文本水印清理工作区">
+        <div class="workspace-toolbar">
+          <div class="mode-group" role="group" aria-label="清理选项">
+            <label class="check">
+              <input id="remove-zero-width" type="checkbox" checked>
+              <span>删除零宽字符 <small>U+200B–U+200D、U+FEFF</small></span>
+            </label>
+            <label class="check">
+              <input id="normalize-nfkc" type="checkbox" checked>
+              <span>兼容异码归一化 <small>Unicode NFKC</small></span>
+            </label>
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn btn-quiet" id="load-example" type="button">载入示例</button>
+            <button class="btn btn-secondary" id="file-button" type="button">
+              <span aria-hidden="true">＋</span> 导入 TXT
+            </button>
+            <input id="file-input" type="file" accept=".txt,text/plain" hidden>
+          </div>
+        </div>
+
+        <div class="editor-grid">
+          <section class="editor-panel" aria-labelledby="source-title">
+            <div class="panel-header">
+              <h2 id="source-title">原始文本</h2>
+              <button class="btn btn-quiet" id="clear-input" type="button">清空</button>
+            </div>
+            <textarea id="source-text" aria-labelledby="source-title" spellcheck="false" placeholder="在这里粘贴需要清理的文本…"></textarea>
+            <div class="panel-footer">
+              <span id="input-count">0 字符</span>
+              <span>TXT 文件上限 5 MB</span>
+            </div>
+          </section>
+
+          <section class="editor-panel output-panel" aria-labelledby="result-title">
+            <div class="panel-header">
+              <h2 id="result-title">清理结果</h2>
+              <p class="status" id="result-status" data-state="idle" role="status">等待输入</p>
+            </div>
+            <textarea id="result-text" aria-labelledby="result-title" readonly placeholder="清理后的文本将出现在这里"></textarea>
+            <div class="panel-footer">
+              <div class="metrics">
+                <span>移除 <strong id="removed-count">0</strong> 个隐藏字符</span>
+                <span id="normalization-status">未发生兼容归一化</span>
+              </div>
+              <div class="result-actions">
+                <button class="btn btn-secondary" id="download-result" type="button" disabled>下载</button>
+                <button class="btn" id="copy-result" type="button" disabled><span id="copy-label">复制结果</span></button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="rewrite-strip">
+          <p id="rewrite-note">点击后会将清理结果发送到云端模型。最多 5,000 字符。</p>
+          <button class="btn btn-secondary" id="rewrite-result" type="button" aria-describedby="rewrite-note" disabled>
+            <span id="rewrite-label">轻度改写</span>
+          </button>
+        </div>
+      </section>
+
+      <details class="notes">
+        <summary>使用说明</summary>
+        <ul>
+          <li>删除零宽连接符可能改变某些语言的排版或组合表情。处理此类内容后请对照原文检查。</li>
+          <li>兼容归一化只转换 Unicode 标准定义的兼容字符。不同文字系统中外形相似的字符会保留原样。</li>
+          <li>导入、清理、复制和下载都在本地完成。只有点击“轻度改写”时，清理结果才会发送到云端。</li>
+        </ul>
+      </details>
+    </main>
+
+    <footer class="site-footer">净字 · 瑞兴科技所有</footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="../app.js"></script>
+  </body>
+</html>

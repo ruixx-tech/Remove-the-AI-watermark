@@ -3,6 +3,10 @@
   "name": "unicode-watermark-cleaner",
   "compatibility_date": "2026-08-12",
   "main": "./src/worker.js",
+  "build": {
+    "command": "npm run build",
+    "watch_dir": ["src", "public", "astro.config.mjs"]
+  },
   "ai": {
     "binding": "AI"
   },
@@ -17,7 +21,7 @@
     }
   ],
   "assets": {
-    "directory": "./public",
+    "directory": "./dist",
     "binding": "ASSETS",
     "run_worker_first": true
   },

@@ -59,7 +59,9 @@ function processText() {
 
 function setResultStatus(state, label) {
   elements.resultStatus.dataset.state = state;
-  elements.resultStatus.lastChild.textContent = label;
+  if (elements.resultStatus.textContent !== label) {
+    elements.resultStatus.textContent = label;
+  }
 }
 
 function showToast(message, state = 'success') {

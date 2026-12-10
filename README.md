@@ -9,18 +9,18 @@
 
 代码仓库：`git@github.com:ruixx-tech/Remove-the-AI-watermark.git`
 
-线上地址：<https://rm.ai.ruixxx.com>
+线上地址：<https://rm.ai.ruixxx.com>，也可从 [Ruixx 工具箱](https://ruixxx.com/) 的快捷导航进入。
 
 ## 本地运行
 
-要求 Node.js 18.17 或更高版本。
+要求 Node.js 22.12 或更高版本。
 
 ```bash
-npm install
-npm run dev
+npm ci
+npm run dev -- --local
 ```
 
-打开 Wrangler 输出的本地地址即可。核心逻辑测试无需安装第三方依赖：
+打开 Wrangler 输出的本地地址即可使用基础清理。要在本地联调 Workers AI，请先登录 Cloudflare，再执行 `npm run dev`。执行以下命令可构建静态页面并运行测试：
 
 ```bash
 npm test
@@ -31,7 +31,7 @@ npm test
 首次部署前安装依赖并登录 Cloudflare：
 
 ```bash
-npm install
+npm ci
 npx wrangler login
 npm run deploy
 ```
@@ -39,33 +39,12 @@ npm run deploy
 Wrangler 会根据 [`wrangler.jsonc`](./wrangler.jsonc) 完成以下操作：
 
 - 创建或更新名为 `unicode-watermark-cleaner` 的 Worker；
-- 通过 Workers Static Assets 部署 `public` 目录；
+- 执行 Astro 构建，通过 Workers Static Assets 部署 `dist` 目录；
 - 绑定 Workers AI 和请求速率限制；
-- 将 `rm.ai.ruixxx.com` 作为 Custom Domain 绑定到 Worker；
+- 将 `rm.ai.ruixxx.com` 和 `aiclean.ruixxx.com` 作为 Custom Domain 绑定到 Worker；
 - 自动创建或接管对应 DNS 记录并管理 HTTPS 证书。
 
-本项目没有打包或编译步骤，`public` 中的文件就是最终产物，因此只需通过 `assets.directory` 声明部署目录，不需要配置 `build.command`：
-
-```jsonc
-"assets": {
-  "directory": "./public",
-  "binding": "ASSETS",
-  "run_worker_first": true
-}
-```
-
-自定义域名通过配置中的 Workers route 声明：
-
-```jsonc
-"routes": [
-  {
-    "pattern": "rm.ai.ruixxx.com",
-    "custom_domain": true
-  }
-]
-```
-
-与 Pages 不同，Workers 的 `custom_domain` 会在执行 `wrangler deploy` 时自动绑定域名。项目不需要环境变量、数据库或 KV。轻度改写使用配置中的 `AI` 绑定，并通过 `REWRITE_RATE_LIMITER` 限制为每个 IP 每分钟最多 5 次。
+部署配置位于 `wrangler.jsonc`。轻度改写使用 `AI` 绑定，并通过 `REWRITE_RATE_LIMITER` 限制为每个 IP 每分钟最多 5 次。
 
 `npm run deploy` 是部署入口，适合本地执行、GitHub Actions 或 Cloudflare Workers Builds。首次使用 Git 自动部署时仍需在 Cloudflare 控制台完成一次仓库授权；授权完成后，每次推送都可以自动构建和部署，不需要人工点击发布。部署目录和自定义域名始终以 `wrangler.jsonc` 为准。
 
@@ -74,6 +53,12 @@ Wrangler 会根据 [`wrangler.jsonc`](./wrangler.jsonc) 完成以下操作：
 ```bash
 npm run check
 ```
+
+## 缓存与搜索
+
+- Astro 生成的 `/_astro/` 哈希资源缓存一年。更新内容时，页面会引用带新哈希的文件名。
+- `robots.txt`、`sitemap.xml` 等固定名称的静态文件缓存一小时。首页、改写接口和静态资源错误响应禁止存储。
+- 两个域名的首页都使用 `https://rm.ai.ruixxx.com/` 作为 canonical URL，站点地图也只列出这个地址。
 
 ## 处理边界
 
@@ -90,13 +75,17 @@ npm run check
 
 ```text
 public/
-├── index.html       # 页面结构
+├── robots.txt
+└── sitemap.xml
+src/
+├── assets/          # 图标
+├── pages/index.astro
 ├── styles.css       # 响应式界面
 ├── app.js           # 浏览器交互
-└── watermark.js     # 可复用清理逻辑
-src/
-└── worker.js        # 静态资源、轻度改写接口与安全响应头
+├── watermark.js     # 可复用清理逻辑
+└── worker.js        # 静态资源、缓存策略与轻度改写接口
 test/
+├── site.test.js
 ├── watermark.test.js
 └── worker.test.js
 ```

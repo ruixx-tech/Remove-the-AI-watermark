@@ -34,6 +34,74 @@ test('Worker 从 ASSETS 绑定返回静态资源', async () => {
   assert.equal(response.headers.get('Referrer-Policy'), 'no-referrer');
 });
 
+test('首页和别名忽略旧的缓存验证头，GET 和 HEAD 均禁止缓存', async () => {
+  const env = {
+    ASSETS: {
+      fetch: async (request) => {
+        assert.equal(request.headers.has('If-None-Match'), false);
+        assert.equal(request.headers.has('If-Modified-Since'), false);
+        return new Response(request.method === 'GET' ? '<h1>净字</h1>' : null, {
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'public, max-age=86400',
+            ETag: '"homepage"',
+            'Last-Modified': 'Thu, 10 Dec 2026 00:00:00 GMT'
+          }
+        });
+      }
+    }
+  };
+
+  for (const url of ['https://rm.ai.ruixxx.com/', 'https://aiclean.ruixxx.com/index.html']) {
+    for (const method of ['GET', 'HEAD']) {
+      const response = await worker.fetch(new Request(url, {
+        method,
+        headers: {
+          'If-None-Match': '"homepage"',
+          'If-Modified-Since': 'Thu, 10 Dec 2026 00:00:00 GMT'
+        }
+      }), env);
+
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('Cache-Control'), 'no-store');
+      assert.equal(response.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store');
+      assert.equal(response.headers.has('ETag'), false);
+      assert.equal(response.headers.has('Last-Modified'), false);
+    }
+  }
+});
+
+test('带哈希的静态资源可长期缓存，固定名称的静态资源短期缓存，404 禁止缓存', async () => {
+  const env = {
+    ASSETS: {
+      fetch: async (request) => {
+        const pathname = new URL(request.url).pathname;
+        if (pathname.includes('missing')) return new Response(null, { status: 404 });
+        if (request.headers.get('If-None-Match') === '"asset"') {
+          return new Response(null, { status: 304, headers: { ETag: '"asset"' } });
+        }
+        return new Response('asset', { headers: { ETag: '"asset"' } });
+      }
+    }
+  };
+
+  for (const [path, expectedCache] of [
+    ['/_astro/index.ABC123.js', 'public, max-age=31536000, immutable'],
+    ['/sitemap.xml', 'public, max-age=3600'],
+    ['/_astro/missing.js', 'no-store']
+  ]) {
+    const response = await worker.fetch(new Request(new URL(path, 'https://rm.ai.ruixxx.com')), env);
+    assert.equal(response.headers.get('Cache-Control'), expectedCache);
+  }
+
+  const response = await worker.fetch(new Request('https://rm.ai.ruixxx.com/_astro/index.ABC123.js', {
+    headers: { 'If-None-Match': '"asset"' }
+  }), env);
+  assert.equal(response.status, 304);
+  assert.equal(response.headers.get('ETag'), '"asset"');
+  assert.equal(response.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');
+});
+
 function createRewriteEnvironment({
   allowed = true,
   aiResult = { choices: [{ message: { content: '这是轻度改写后的正文。' } }] },
@@ -80,6 +148,7 @@ test('轻度改写接口调用固定模型并返回正文', async () => {
   assert.equal(response.status, 200);
   assert.deepEqual(payload, { text: '改写后的正文。' });
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.equal(response.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store');
   assert.match(response.headers.get('Content-Security-Policy'), /connect-src 'self'/);
   assert.deepEqual(calls[0], { type: 'limit', key: '203.0.113.8' });
   assert.equal(calls[1].model, '@cf/qwen/qwen3-30b-a3b-fp8');
